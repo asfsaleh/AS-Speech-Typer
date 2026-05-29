@@ -1,7 +1,15 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QMessageBox
-from PyQt5.QtCore import QSharedMemory
+import os
+from PyQt5.QtWidgets import QApplication, QMessageBox, QSplashScreen
+from PyQt5.QtGui import QPixmap
+from PyQt5.QtCore import QSharedMemory, QTimer
 from ui.window import VoiceTyperWindow
+from core.security import load_settings
+
+def get_asset_path(filename):
+    if hasattr(sys, '_MEIPASS'):
+        return os.path.join(sys._MEIPASS, 'assets', filename)
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', filename)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
@@ -19,7 +27,30 @@ if __name__ == "__main__":
         msg.setStandardButtons(QMessageBox.Ok)
         msg.exec_()
         sys.exit(0)
-        
+
+    # Load settings and check splash screen preference
+    settings = load_settings()
+    show_splash = settings.get("show_splash", True)
+    
+    splash = None
+    if show_splash:
+        splash_pix = QPixmap(get_asset_path("splash.png"))
+        # Ensure splash pixmap exists and is valid
+        if not splash_pix.isNull():
+            splash = QSplashScreen(splash_pix)
+            splash.show()
+            app.processEvents()
+
+    # Initialize main window
     window = VoiceTyperWindow()
-    window.show()
+    
+    if splash:
+        # Display splash screen for at least 1.5 seconds to show loading aesthetic
+        def show_main_window():
+            window.show()
+            splash.finish(window)
+        QTimer.singleShot(1500, show_main_window)
+    else:
+        window.show()
+        
     sys.exit(app.exec_())
