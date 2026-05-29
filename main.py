@@ -2,7 +2,7 @@ import sys
 import os
 from PyQt5.QtWidgets import QApplication, QMessageBox, QSplashScreen
 from PyQt5.QtGui import QPixmap
-from PyQt5.QtCore import QSharedMemory, QTimer
+from PyQt5.QtCore import QSharedMemory, QTimer, Qt
 from ui.window import VoiceTyperWindow
 from core.security import load_settings
 
@@ -37,6 +37,8 @@ if __name__ == "__main__":
         splash_pix = QPixmap(get_asset_path("splash.png"))
         # Ensure splash pixmap exists and is valid
         if not splash_pix.isNull():
+            # Scale splash screen image to a premium size (500px width, preserving aspect ratio)
+            splash_pix = splash_pix.scaledToWidth(500, Qt.SmoothTransformation)
             splash = QSplashScreen(splash_pix)
             splash.show()
             app.processEvents()
